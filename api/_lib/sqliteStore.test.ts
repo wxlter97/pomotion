@@ -2145,6 +2145,36 @@ describe('getWeekView.dueReminders (aviso de vencimientos)', () => {
   });
 });
 
+describe('getWeekView.plannedBlocks (aviso de bloque planeado)', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('trae los de hoy sin hacer, de todos los contextos, aunque se vea otro día', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-08-26T18:00:00Z')); // miércoles en El Salvador
+
+    await as(USER, async () => {
+      const add = async (text: string, date: string, fileId: string, plannedStart?: string, done = false) => {
+        const task = await sqliteStore.createTask({ date, text, fileId });
+        await sqliteStore.updateTask({ taskId: task.id, plannedStart, done });
+      };
+      await add('Tarde', '2026-08-26', 'Trabajo', '15:00');
+      await add('Mañana', '2026-08-26', 'Casa', '09:00');
+      await add('Sin hora', '2026-08-26', 'Trabajo');
+      await add('Hecha', '2026-08-26', 'Trabajo', '10:00', true);
+      await add('Otro día', '2026-08-27', 'Trabajo', '10:00');
+    });
+
+    const input = { week: '2026.08.24 - 2026.08.28', day: 'Jueves', fileId: 'Trabajo' };
+    const view = await as(USER, () => sqliteStore.getWeekView(input));
+    expect(view.plannedBlocks).toMatchObject([
+      { name: 'Mañana', plannedStart: '09:00', file: 'Casa' },
+      { name: 'Tarde', plannedStart: '15:00', file: 'Trabajo' },
+    ]);
+    const other = await as(OTHER, () => sqliteStore.getWeekView(input));
+    expect(other.plannedBlocks).toEqual([]);
+  });
+});
+
 afterEach(() => {
   resetDb();
 });
