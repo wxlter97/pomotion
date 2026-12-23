@@ -542,9 +542,13 @@ valor/costo dentro de cada tier; nada bloquea a nada.
   `012_recurring_default_time.sql`. `applyRulesToWeek` propaga `rule.defaultPlannedStart`
   al insertar. Reusa `normalizeTimeLabel` para validar/zero-pad. En el backup. Sin
   función serverless nueva (plegado en `POST /api/recurring {action:'create'|'update'}`).
-- **Aviso al arrancar un bloque planeado**: mismo mecanismo que `dueReminders`
-  (banner + notificación del navegador), pero disparando en `planned_start` en vez
-  de en `due`. Bajo costo — reusa `notify()` y el patrón de `useDueNotifications`.
+- ~~**Aviso al arrancar un bloque planeado**~~ ✅ — al llegar la hora planeada de una
+  tarea de hoy sin hacer: toast si la app está a la vista, notificación del navegador si
+  está en segundo plano (con las notificaciones activadas). Una vez por tarea y hora
+  (reagendar vuelve a avisar), hasta 10 min tarde, y no si el timer ya corre en esa
+  tarea. Cubre todos los contextos, no solo el visible. `WeekView.plannedBlocks` (1 query
+  en `getWeekView`), `src/plannedBlocks.ts` puro + `useBlockStartNotifications`. Sin
+  migración, sin función nueva. Requiere la app abierta (no hay push).
 - ~~**Plantillas de día con horario**~~ ✅ — "Plantillas de día" conserva también la
   hora planeada de cada ítem (no solo prioridad/estimación): al crear una plantilla
   como snapshot del día visible ("Copiar…") se captura `planned_start`, y al

@@ -171,6 +171,10 @@ export const es = {
   'due.many': '{count} tareas vencen hoy o ya vencieron.',
   'due.notifyMany': '{count} tareas: {names}',
 
+  // --- Arranque de un bloque planeado ---
+  'block.one': '{time} · Es hora de «{name}».',
+  'block.many': 'Es hora de {count} tareas: {names}',
+
   // --- Timer ---
   'timer.pomodoro': 'Pomodoro',
   'timer.free': 'Libre',

@@ -400,6 +400,22 @@ async function getWeekView(input: GetWeekViewInput): Promise<WeekView> {
     })
   ).rows.map((r) => ({ id: String(r.id), name: String(r.name), due: String(r.due) }));
 
+  // Aviso de bloque planeado: los de hoy, aunque se esté viendo otro día u
+  // otro contexto (la hora llega igual).
+  const plannedBlocks = (
+    await db.execute({
+      sql: `SELECT id, name, planned_start, file FROM tasks
+            WHERE user_id = ? AND date = ? AND done = 0 AND planned_start IS NOT NULL
+            ORDER BY planned_start`,
+      args: [userId, today],
+    })
+  ).rows.map((r) => ({
+    id: String(r.id),
+    name: String(r.name),
+    plannedStart: String(r.planned_start),
+    file: r.file == null ? null : String(r.file),
+  }));
+
   const dayNote = String(
     (
       await db.execute({
@@ -432,6 +448,7 @@ async function getWeekView(input: GetWeekViewInput): Promise<WeekView> {
     weekTotalSeconds,
     carryOverCount: await countCarryOver(userId, input.fileId, weekend),
     dueReminders,
+    plannedBlocks,
     dayNote,
   };
 }

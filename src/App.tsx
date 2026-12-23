@@ -58,12 +58,14 @@ import { computeReorderTarget, type DragItem, type DropZone } from './drag/dnd';
 import { useLang, useT } from './i18n';
 import { loadActiveTimer } from './timerStorage';
 import { dueBannerText } from './dueReminders';
+import { currentBlocks } from './plannedBlocks';
 import type { DueReminder, FileEntry, Session, Task, TasksResponse, TimerPhase } from './types';
 import { applyUpdate, registerServiceWorker } from './pwa';
 import { useAccent } from './useAccent';
 import { useCarryOverSetting } from './useCarryOverSetting';
 import { useInstallPrompt } from './useInstallPrompt';
 import { useOnlineStatus } from './useOnlineStatus';
+import { useBlockStartNotifications } from './useBlockStartNotifications';
 import { useDueNotifications } from './useDueNotifications';
 import { useTimerSettings } from './useTimerSettings';
 import { useNotificationSetting } from './useNotificationSetting';
@@ -223,6 +225,14 @@ export default function App() {
   // controles de mover/borrar bloqueados — Timer.tsx detecta "cambié de
   // tarea" comparando el id, y moverla se lo cambiaría.
   const lockedTaskId = timerPhase !== 'idle' ? (selectedTask?.id ?? null) : null;
+
+  useBlockStartNotifications(
+    data ? currentBlocks(data, selectedFileId) : [],
+    data?.today ?? '',
+    lockedTaskId,
+    notifications.enabled,
+    (message) => toast.push(message, 'info')
+  );
 
   // Suma de las estimaciones de las tareas del día visible (para el pill
   // "plan vs. real"). En segundos, para reusar formatDurationLabel.

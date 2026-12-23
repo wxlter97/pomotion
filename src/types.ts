@@ -66,6 +66,10 @@ export type DayColumn = { day: string; date: string };
 /** Tarea sin hacer que vence hoy o ya venció. */
 export type DueReminder = { id: string; name: string; due: string };
 
+/** Tarea de hoy sin hacer con hora planeada (de cualquier contexto) — para
+ *  avisar cuando arranca. */
+export type PlannedBlock = { id: string; name: string; plannedStart: string; file: string | null };
+
 /** Un contexto puede ser un tablero de tareas normal, o una lista de hábitos
  *  con check diario (ver `Habit`). */
 export type ContextType = 'task' | 'habit';
@@ -117,6 +121,8 @@ export type TasksResponse = {
   carryOverCount: number;
   /** Tareas sin hacer del contexto que vencen hoy o ya vencieron. */
   dueReminders: DueReminder[];
+  /** Bloques planeados de hoy sin hacer, de todos los contextos, por hora. */
+  plannedBlocks: PlannedBlock[];
   /** Bitácora del día seleccionado (texto libre); '' si no hay nada escrito. */
   dayNote: string;
 };

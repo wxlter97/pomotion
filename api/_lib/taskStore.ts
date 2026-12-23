@@ -85,6 +85,10 @@ export type DayColumn = { day: string; date: string };
 /** Tarea sin hacer que vence hoy o ya venció — para el aviso de vencimientos. */
 export type DueReminder = { id: string; name: string; due: string };
 
+/** Tarea de hoy sin hacer con hora planeada (de cualquier contexto) — para
+ *  avisar cuando arranca. */
+export type PlannedBlock = { id: string; name: string; plannedStart: string; file: string | null };
+
 export type WeekView = {
   /** Etiqueta "2026.08.24 - 2026.08.28". */
   week: string;
@@ -113,6 +117,8 @@ export type WeekView = {
   carryOverCount: number;
   /** Tareas sin hacer del contexto actual que vencen hoy o ya vencieron, por `due`. */
   dueReminders: DueReminder[];
+  /** Bloques planeados de hoy sin hacer, de todos los contextos, por hora. */
+  plannedBlocks: PlannedBlock[];
   /** Bitácora del día seleccionado (texto libre); '' si no hay nada escrito. */
   dayNote: string;
 };

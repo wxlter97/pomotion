@@ -168,6 +168,10 @@ export const en: Record<MsgKey, string> = {
   'due.many': '{count} tasks are due today or overdue.',
   'due.notifyMany': '{count} tasks: {names}',
 
+  // --- Arranque de un bloque planeado ---
+  'block.one': '{time} · Time for "{name}".',
+  'block.many': 'Time for {count} tasks: {names}',
+
   // --- Timer ---
   'timer.pomodoro': 'Pomodoro',
   'timer.free': 'Free',
